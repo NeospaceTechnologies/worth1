@@ -1,0 +1,16 @@
+{
+  "rewrites": [
+    { "source": "/.netlify/functions/:name", "destination": "/api/:name" }
+  ],
+  "headers": [
+    { "source": "/app/(.*)", "headers": [
+      { "key": "X-Robots-Tag", "value": "noindex" },
+      { "key": "Referrer-Policy", "value": "no-referrer" },
+      { "key": "X-Content-Type-Options", "value": "nosniff" }
+    ] },
+    { "source": "/success.html", "headers": [
+      { "key": "X-Robots-Tag", "value": "noindex" },
+      { "key": "Referrer-Policy", "value": "no-referrer" }
+    ] }
+  ]
+}

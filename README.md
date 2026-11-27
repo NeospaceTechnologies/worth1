@@ -47,6 +47,14 @@ Codes are signed with your secret, so there is no database to run. You cannot sw
    | `STRIPE_PAYMENT_LINK_ID` | optional: your `plink_...`, so only WorthOne payments give codes |
 4. Redeploy. Add your own domain under **Domain management** (HTTPS is automatic).
 
+### 2b. Or Vercel (instead of Netlify)
+1. Vercel → **Add New → Project** → import this repository.
+2. **Settings → Build and Deployment → Root Directory** = `site`. Framework preset: **Other**, no build command. (Without this you get a 404.)
+3. **Settings → Environment Variables**: the same three variables as above, then **Redeploy**.
+4. **Domains**: connect `www.yourdomain` to Production and redirect the bare domain to it.
+
+`site/api/` and `site/vercel.json` make the same functions work on Vercel; codes are identical on both hosts if `ACCESS_SECRET` is the same.
+
 ### 3. Test before you launch
 1. Switch Stripe to **Test mode**, make a test Payment Link with the same redirect, use a `rk_test_` key, and pay with card `4242 4242 4242 4242`.
 2. Check: you land on success.html, see a code, "Open WorthOne now" unlocks the app.
