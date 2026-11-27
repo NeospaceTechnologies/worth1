@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WorthOne · Your money. One place.</title>
+<meta name="description" content="Upload your bank statements and see your real net worth, budget, savings goals and debt-free date in 15 minutes. No sign-up, no email, no bank login. One-time payment.">
+<meta name="theme-color" content="#0B1F33">
+<link rel="icon" href="assets/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:title" content="WorthOne · Your money. One place.">
+<meta property="og:description" content="Your real net worth from the statements you already have. No sign-up. No email. No bank login. One-time payment.">
+<meta property="og:image" content="assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap">
+<style>
+/* Layout: one long sales page. Navy hero, white content bands, gold for the money moments. */
+:root{
+  --navy:#0B1F33; --navy2:#13304D; --gold:#C6A15B; --gold-soft:#F6EEDC; --blue:#2563EB; --green:#16A34A; --red:#DC2626;
+  --bg:#F7F9FC; --card:#FFFFFF; --text:#101828; --muted:#5B6576; --line:#E4E7EC;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; --serif:'Fraunces',Georgia,'Times New Roman',serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+h1,h2,h3{margin:0;text-wrap:balance;letter-spacing:-.02em}
+h2{font-family:var(--serif);font-size:clamp(28px,4vw,40px);line-height:1.12;font-weight:700}
+h3{font-size:18px}
+p{margin:0}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:15px 24px;font-weight:700;font-size:16px;text-decoration:none;border:1.5px solid transparent;cursor:pointer;white-space:nowrap}
+.btn.gold{background:var(--gold);color:var(--navy)} .btn.gold:hover{filter:brightness(1.06)}
+.btn.line{border-color:rgba(255,255,255,.35);color:#fff} .btn.line:hover{border-color:#fff}
+.btn.navy{background:var(--navy);color:#fff}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+/* nav */
+.nav{position:sticky;top:0;z-index:20;background:rgba(11,31,51,.96);backdrop-filter:blur(8px);color:#fff}
+.nav .wrap{display:flex;align-items:center;gap:16px;padding-block:12px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:18px}
+.nav .links{margin-left:auto;display:flex;gap:22px;align-items:center;font-size:14px;font-weight:600}
+.nav .links a{text-decoration:none;color:#C9D4E2} .nav .links a:hover{color:#fff}
+.nav .links a.btn.gold,.nav .links a.btn.gold:hover{color:var(--navy)}
+.nav .btn{padding:10px 16px;font-size:14px}
+@media (max-width:760px){.nav .links a.hide{display:none}}
+@media (max-width:420px){.nav .wrap{gap:10px}.nav .links{gap:12px}.nav .btn{padding:9px 12px;white-space:nowrap}.brand{font-size:16px}}
+@media (max-width:380px){.nav .wrap{gap:8px}.nav .links{gap:10px;font-size:13px}.nav .btn{padding:8px 10px;font-size:13px}.brand{gap:7px;font-size:15px}.brand img{width:30px;height:30px}}
+/* hero */
+.hero{background:radial-gradient(1200px 500px at 85% -10%,rgba(198,161,91,.18),transparent 60%),var(--navy);color:#fff;padding-block:64px 80px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+@media (max-width:900px){.hero .wrap{grid-template-columns:1fr}}
+.hero h1{font-family:var(--serif);font-size:clamp(38px,6vw,64px);line-height:1.02;font-weight:700}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero .sub{color:#C9D4E2;font-size:clamp(17px,2vw,20px);margin-top:20px;max-width:34em}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.pills span{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(198,161,91,.45);color:#EAD9B4;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:600}
+.pills svg{width:14px;height:14px}
+/* mock dashboard */
+.mock{background:#F7F9FC;color:var(--text);border-radius:20px;padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.35);transform:rotate(-1deg);max-width:520px;justify-self:center;width:100%}
+.mock .tag{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;display:flex;justify-content:space-between}
+.mock .nw{background:var(--navy);color:#fff;border-radius:14px;padding:16px 18px;margin-top:10px}
+.mock .nw small{color:#A9B8C9;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.mock .nw b{display:block;font-size:34px;letter-spacing:-.02em;margin-top:4px}
+.mock .nw i{font-style:normal;color:#6EE7A0;font-size:13px;font-weight:600}
+.mock .eq{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:12px;font-weight:600;display:flex;gap:8px;flex-wrap:wrap}
+.mock .eq .ok{color:var(--green)}
+.mock .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.mock .t{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px}
+.mock .t small{display:block;font-size:10.5px;color:var(--muted);font-weight:600}
+.mock .t b{font-size:15px}
+.mock svg.spark{display:block;width:100%;height:70px;margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:10px}
+/* sections */
+section{padding-block:84px}
+.band{background:#fff;border-block:1px solid var(--line)}
+.head{display:grid;gap:12px;max-width:720px;margin-bottom:40px}
+.head p{color:var(--muted);font-size:18px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;counter-reset:s}
+@media (max-width:820px){.steps{grid-template-columns:1fr}}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;display:grid;gap:10px}
+.step::before{counter-increment:s;content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--gold-soft);color:#8A6A2C;display:grid;place-items:center;font-weight:800}
+.step p{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media (max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}} @media (max-width:560px){.grid{grid-template-columns:1fr}}
+.feat{border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--card);display:grid;gap:8px;align-content:start}
+.feat .ic{width:40px;height:40px;border-radius:10px;background:var(--navy);display:grid;place-items:center;color:var(--gold)}
+.feat .ic svg{width:20px;height:20px}
+.feat p{color:var(--muted);font-size:15px}
+/* comparison */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:#fff}
+table{border-collapse:collapse;width:100%;min-width:680px;font-size:15px}
+th,td{padding:14px 16px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:#FAFBFD}
+th.us,td.us{background:#FBF7EE}
+th.us{color:#8A6A2C}
+tr:last-child td{border-bottom:0}
+.y{color:var(--green);font-weight:700} .n{color:var(--red);font-weight:700} .m{color:#B7791F;font-weight:700}
+/* privacy band */
+.dark{background:var(--navy);color:#fff}
+.dark .head p{color:#C9D4E2}
+.priv{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media (max-width:900px){.priv{grid-template-columns:repeat(2,1fr)}} @media (max-width:520px){.priv{grid-template-columns:1fr}}
+.priv div{border:1px solid rgba(198,161,91,.35);border-radius:14px;padding:20px}
+.priv b{display:block;color:var(--gold);font-size:17px;margin-bottom:6px}
+.priv p{color:#C9D4E2;font-size:15px}
+/* pricing */
+.price{max-width:560px;margin:0 auto;background:#fff;border:2px solid var(--gold);border-radius:22px;padding:34px;display:grid;gap:18px;text-align:center;box-shadow:0 20px 60px rgba(11,31,51,.10)}
+.price .amt{font-family:var(--serif);font-size:64px;font-weight:700;line-height:1}
+.price .amt s{font-family:var(--sans);font-size:22px;color:var(--muted);font-weight:500;margin-right:10px;vertical-align:middle}
+.price ul{list-style:none;padding:0;margin:0;display:grid;gap:9px;text-align:left}
+.price li{display:flex;gap:10px} .price li::before{content:"✓";color:var(--green);font-weight:800}
+.price .small{font-size:13px;color:var(--muted)}
+.auto{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:a}
+@media (max-width:900px){.auto{grid-template-columns:repeat(2,1fr)}} @media (max-width:520px){.auto{grid-template-columns:1fr}}
+.auto div{border:1px solid rgba(198,161,91,.35);border-radius:14px;padding:18px;position:relative}
+.auto div::before{counter-increment:a;content:counter(a,decimal-leading-zero);position:absolute;right:14px;top:12px;font-size:12px;font-weight:700;color:rgba(198,161,91,.6)}
+.auto b{display:block;color:var(--gold);font-size:18px;margin-bottom:6px}
+.auto p{color:#C9D4E2;font-size:14.5px}
+/* faq */
+.faq{max-width:820px;display:grid;gap:10px}
+details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";color:var(--gold);font-size:22px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{color:var(--muted);margin-top:10px}
+.final{text-align:center;display:grid;gap:18px;justify-items:center}
+footer{background:var(--navy);color:#A9B8C9;font-size:14px;padding-block:36px}
+footer .wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+footer a{color:#C9D4E2}
+.disc{font-size:12.5px;color:#8797AC;margin-top:14px;flex-basis:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.mock{transform:none}}
+</style>
+</head>
+<body>
+
+<!-- ======= EDIT THESE THREE LINES ======= -->
+<script>
+window.WO = {
+  BUY_URL: 'https://buy.stripe.com/REPLACE_WITH_YOUR_PAYMENT_LINK',  // Stripe Payment Link
+  SUPPORT_EMAIL: 'support@yourdomain.com',                            // shown in the footer and FAQ
+  PRICE: '$49', REGULAR: '$79', CURRENCY: 'CAD'
+};
+</script>
+
+<nav class="nav" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/logo.svg" width="34" height="34" alt="">WorthOne</a>
+    <div class="links"><a class="hide" href="#how">How it works</a><a class="hide" href="#automation">Automation</a><a class="hide" href="#compare">Vs. spreadsheets</a><a class="hide" href="#faq">FAQ</a><a href="/app/" style="white-space:nowrap">Enter code</a><a class="btn gold buy" href="#pricing">Get WorthOne</a></div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">Net worth · Budget · Savings · Debt payoff</div>
+      <h1>Know your <em>real</em> net worth in 15 minutes.</h1>
+      <p class="sub">Upload the bank statements you already have. WorthOne reads them, checks every balance to the cent, and builds your net worth, budget, savings plan and debt-free date. No typing, no formulas, no sign-up.</p>
+      <div class="ctas"><a class="btn gold buy" href="#pricing">Get lifetime access · <span class="p-price">$49</span></a><a class="btn line" href="#how">See how it works</a></div>
+      <div class="pills" aria-label="Highlights">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5L20 7"/></svg>No sign-up</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5L20 7"/></svg>No email</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5L20 7"/></svg>No bank login</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5L20 7"/></svg>One-time payment</span>
+      </div>
+    </div>
+    <div class="mock" aria-label="Example WorthOne dashboard with sample numbers">
+      <div class="tag"><span>Overview</span><span>Sample data</span></div>
+      <div class="nw"><small>Net worth ✓</small><b>$48,250.00</b><i>▲ $1,320.00 this month</i></div>
+      <div class="eq">Assets $61,900 <span>−</span> Liabilities $13,650 <span>=</span> Net worth $48,250 <span class="ok">✓</span></div>
+      <div class="tiles"><div class="t"><small>Cash</small><b>$9,400</b></div><div class="t"><small>TFSA + RRSP</small><b>$22,500</b></div><div class="t"><small>Debt-free</small><b>Aug 2027</b></div></div>
+      <svg class="spark" viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 58 L30 55 L60 57 L90 48 L120 46 L150 40 L180 38 L210 30 L240 26 L270 18 L300 12 L300 70 L0 70Z" fill="#2563EB" opacity=".1"/><path d="M0 58 L30 55 L60 57 L90 48 L120 46 L150 40 L180 38 L210 30 L240 26 L270 18 L300 12" fill="none" stroke="#2563EB" stroke-width="2.5"/><path d="M0 8 H300" stroke="#C6A15B" stroke-dasharray="5 4" stroke-width="1.5"/></svg>
+    </div>
+  </div>
+</header>
+
+<section id="how">
+  <div class="wrap">
+    <div class="head"><div class="eyebrow">How it works</div><h2>From statements to a full picture of your money, without typing a single number.</h2></div>
+    <div class="steps">
+      <div class="step"><h3>Upload your statements</h3><p>Drop in the PDF, CSV or Excel statements from your bank, credit cards and TFSA/RRSP. Several files at once.</p></div>
+      <div class="step"><h3>WorthOne checks everything</h3><p>Every balance is reconciled against your statement, transfers and card payments are matched, duplicates are skipped and every transaction is sorted.</p></div>
+      <div class="step"><h3>See where you stand</h3><p>Your net worth with a green ✓, your budget for the year, your savings goals and the month you'll be debt-free. Click any number to see what's behind it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="dark" id="automation">
+  <div class="wrap">
+    <div class="head"><div class="eyebrow">Automated money admin</div><h2>You upload. WorthOne does the rest.</h2><p>The hours you'd spend typing, sorting and checking in a spreadsheet are done for you, every time you add a statement.</p></div>
+    <div class="auto">
+      <div><b>Reads</b><p>Pulls every transaction out of your PDF, CSV or Excel statements.</p></div>
+      <div><b>Sorts</b><p>Puts each transaction in a budget category and learns your choices as rules.</p></div>
+      <div><b>Reconciles</b><p>Checks every running balance against the statement, to the cent.</p></div>
+      <div><b>Matches</b><p>Pairs transfers and card payments across accounts so nothing counts twice.</p></div>
+      <div><b>De-duplicates</b><p>Skips anything you've already uploaded, even if you send the same file again.</p></div>
+      <div><b>Calculates</b><p>Net worth, cash flow, budget vs actual and 50/30/20, updated instantly.</p></div>
+      <div><b>Plans</b><p>Builds next year's budget from your real spending and a debt-free date from your debts.</p></div>
+      <div><b>Tracks</b><p>Ticks off savings goals when deposits show up and separates business costs.</p></div>
+    </div>
+    <p style="color:#C9D4E2;margin-top:22px;font-size:15px">Your part: download your statements once a month and drop them in. About two minutes.</p>
+  </div>
+</section>
+
+<section class="band" id="features">
+  <div class="wrap">
+    <div class="head"><div class="eyebrow">Everything in one place</div><h2>One app instead of five spreadsheets.</h2><p>Built for real Canadian finances: TFSA, RRSP, FHSA, credit cards, family loans and a side business.</p></div>
+    <div class="grid">
+      <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div><h3>Net worth that adds up</h3><p>Assets − liabilities = net worth, with a ✓ that only shows when every account balance matches the ledger to the cent.</p></div>
+      <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><h3>Budget in minutes</h3><p>Quick fill prepares next year's budget from your real spending. Budget vs actual, net cash flow and a 50/30/20 check, month by month.</p></div>
+      <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></svg></div><h3>Savings goals that track themselves</h3><p>Emergency fund, TFSA, RRSP, FHSA. Get the amount to save each month; deposits from your statements tick themselves off.</p></div>
+      <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V10l7-6 7 6v11"/></svg></div><h3>Debt snowball with a date</h3><p>Cards and loans in payoff order, what to pay each one this month, your debt-free date and the interest you save.</p></div>
+      <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div><h3>Personal and business, kept apart</h3><p>Tag your business merchants once. See business profit and personal net worth separately, even if you use one card for both.</p></div>
+      <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9v9z"/></svg></div><h3>Click any number</h3><p>Every card, chart and total opens the exact transactions behind it. No more guessing where a number came from.</p></div>
+      <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div><h3>Learns your categories</h3><p>Change a category once and WorthOne asks to apply it to every transaction from that merchant, now and in future uploads.</p></div>
+      <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>Locks itself</h3><p>Auto-lock after inactivity, an optional PIN and a one-tap hide-amounts switch for when someone's looking over your shoulder.</p></div>
+      <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div><h3>Works on your phone</h3><p>Desktop, tablet and phone in the browser, light or dark mode. Nothing to install.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="compare">
+  <div class="wrap">
+    <div class="head"><div class="eyebrow">WorthOne vs. spreadsheet templates</div><h2>Why not just buy an Excel budget template?</h2><p>Templates look neat on day one. Then you have to type every transaction, fix broken formulas and hope the numbers are right. WorthOne does the work for you.</p></div>
+    <div class="tw"><table>
+      <thead><tr><th>What you need</th><th class="us">WorthOne</th><th>Excel / Google Sheets templates</th><th>Subscription budgeting apps</th></tr></thead>
+      <tbody>
+        <tr><td>Getting your transactions in</td><td class="us"><span class="y">Upload statements.</span> Read for you</td><td><span class="n">Type or paste</span> every line</td><td><span class="m">Bank login</span> required</td></tr>
+        <tr><td>Balances checked against your bank</td><td class="us"><span class="y">To the cent,</span> every statement</td><td><span class="n">No.</span> Errors go unnoticed</td><td><span class="m">Sometimes</span></td></tr>
+        <tr><td>Transfers and card payments counted once</td><td class="us"><span class="y">Matched automatically</span></td><td><span class="n">Manual</span>, easy to double count</td><td><span class="y">Usually</span></td></tr>
+        <tr><td>Duplicates when you re-upload</td><td class="us"><span class="y">Skipped automatically</span></td><td><span class="n">Manual</span></td><td><span class="y">Usually</span></td></tr>
+        <tr><td>Net worth, budget, savings and debt in one place</td><td class="us"><span class="y">Yes</span>, all connected</td><td><span class="m">Separate sheets</span> you link yourself</td><td><span class="m">Often extra tiers</span></td></tr>
+        <tr><td>Debt snowball with a debt-free date</td><td class="us"><span class="y">Built in</span></td><td><span class="m">If the template has it</span></td><td><span class="m">Varies</span></td></tr>
+        <tr><td>Click a number to see the transactions</td><td class="us"><span class="y">Everywhere</span></td><td><span class="n">No</span></td><td><span class="m">Some screens</span></td></tr>
+        <tr><td>Formulas to break</td><td class="us"><span class="y">None</span></td><td><span class="n">Many</span></td><td><span class="y">None</span></td></tr>
+        <tr><td>Works well on your phone</td><td class="us"><span class="y">Yes</span></td><td><span class="n">Hard to use</span></td><td><span class="y">Yes</span></td></tr>
+        <tr><td>Account, email or bank password</td><td class="us"><span class="y">None needed</span></td><td><span class="y">None</span></td><td><span class="n">Required</span></td></tr>
+        <tr><td>Where your data lives</td><td class="us"><span class="y">Only on your device</span></td><td><span class="m">Your file or cloud drive</span></td><td><span class="n">Their servers</span></td></tr>
+        <tr><td>Price</td><td class="us"><span class="y">One-time</span></td><td><span class="y">One-time</span></td><td><span class="n">Monthly or yearly, forever</span></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="dark" id="privacy">
+  <div class="wrap">
+    <div class="head"><div class="eyebrow">Private by design</div><h2>Your financial life never leaves your device.</h2><p>WorthOne reads your statements inside your own browser. There's no account to hack and no database of your transactions anywhere.</p></div>
+    <div class="priv">
+      <div><b>No sign-up, no email</b><p>Unlock with the access code you get after payment. That's it.</p></div>
+      <div><b>No bank login</b><p>You upload statements you download yourself. WorthOne never sees a password.</p></div>
+      <div><b>Stays on your device</b><p>Your data is stored in your browser, not on our servers. Export a backup whenever you like.</p></div>
+      <div><b>Auto-lock</b><p>Locks after inactivity, with an optional PIN, so your numbers stay yours.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="head" style="margin-inline:auto;text-align:center;justify-items:center"><div class="eyebrow">Simple pricing</div><h2>Pay once. Use it for life.</h2><p>Less than one month of most budgeting subscriptions.</p></div>
+    <div class="price">
+      <div class="eyebrow">Launch price · lifetime access</div>
+      <div class="amt"><s class="p-regular">$79</s><span class="p-price">$49</span></div>
+      <div class="small"><span class="p-cur">CAD</span> · one-time payment · no subscription</div>
+      <ul>
+        <li>Net worth, budget, savings and debt tracker in one app</li>
+        <li>Unlimited statement uploads (PDF, CSV, Excel)</li>
+        <li>Personal and business tracking</li>
+        <li>Prepare next year's budget in minutes</li>
+        <li>Works on desktop, tablet and phone</li>
+        <li>All future updates included</li>
+        <li>No sign-up, no email, no bank login</li>
+      </ul>
+      <a class="btn gold buy" href="#" style="width:100%">Get WorthOne · <span class="p-price">$49</span></a>
+      <div class="small">Secure checkout by Stripe. Your access code appears right after payment.</div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="faq">
+  <div class="wrap">
+    <div class="head"><div class="eyebrow">Questions</div><h2>Good questions, straight answers.</h2></div>
+    <div class="faq">
+      <details><summary>Do I need to create an account or give my email?</summary><p>No. After payment you get an access code on screen. Enter it in the app and you're in. Stripe may ask for an email to send your payment receipt; WorthOne itself never asks for one.</p></details>
+      <details><summary>Is my financial data safe?</summary><p>Your statements are read inside your browser and your data is saved only on your device. WorthOne has no database of your transactions and never asks for your bank password. The only thing that leaves your device is a one-time check that your access code is valid.</p></details>
+      <details><summary>Which banks does it work with?</summary><p>Any bank that lets you download statements or transactions as CSV or Excel, which is almost all of them. PDF statements are read directly for RBC accounts and Vancity Visa, and the Wealthsimple activity export is read as-is, with more banks being added. If a PDF can't be read, download the CSV version from your online banking.</p></details>
+      <details><summary>Does it connect to my bank automatically?</summary><p>No, and that's on purpose: no bank login means nothing to leak. You upload new statements once a month, which takes about two minutes. Duplicates are skipped automatically.</p></details>
+      <details><summary>What if I change phones or computers?</summary><p>Export a backup from Settings and import it on the new device, then enter your access code. Your code works on your own devices.</p></details>
+      <details><summary>How is this better than an Excel budget template?</summary><p>Templates make you type every transaction and never check your numbers against your bank. WorthOne reads your statements, reconciles every balance to the cent, matches transfers and card payments so nothing is counted twice, and connects your net worth, budget, savings and debt plan in one place.</p></details>
+      <details><summary>Can I track a side business?</summary><p>Yes. Mark business accounts or business merchants (like eBay, Amazon or Shopify) and WorthOne shows business profit separately from your personal net worth.</p></details>
+      <details><summary>Is WorthOne financial advice?</summary><p>No. WorthOne is an organizing and tracking tool. It shows your numbers clearly so you can make your own decisions or bring them to a qualified advisor.</p></details>
+      <details><summary>What's your refund policy?</summary><p>If WorthOne isn't right for you, email us within 30 days of purchase with your Stripe receipt for a full refund.</p></details>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap final">
+    <img src="assets/logo.svg" width="64" height="64" alt="">
+    <h2>Stop guessing. Know your number.</h2>
+    <p style="color:var(--muted);font-size:18px;max-width:36em">Fifteen minutes from now you could know exactly what you're worth, where your money goes and when you'll be debt-free.</p>
+    <a class="btn gold buy" href="#">Get lifetime access · <span class="p-price">$49</span></a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span><b style="color:#fff">WorthOne</b> · Your money. One place.</span>
+    <a href="/app/">Open the app</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><span>Support: <span class="sup-email">support@yourdomain.com</span></span>
+    <p class="disc">WorthOne is a personal finance organizing tool and does not provide financial, tax or investment advice. Bank names are used only to describe statement compatibility; WorthOne is not affiliated with or endorsed by any bank. Sample numbers on this page are illustrative.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  const W = window.WO;
+  document.querySelectorAll('a.buy').forEach(a => { if (!a.getAttribute('href') || a.getAttribute('href') === '#') a.href = W.BUY_URL; });
+  document.querySelectorAll('.p-price').forEach(e => e.textContent = W.PRICE);
+  document.querySelectorAll('.p-regular').forEach(e => e.textContent = W.REGULAR);
+  document.querySelectorAll('.p-cur').forEach(e => e.textContent = W.CURRENCY);
+  document.querySelectorAll('.sup-email').forEach(e => e.textContent = W.SUPPORT_EMAIL);
+})();
+</script>
+</body>
+</html>

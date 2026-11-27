@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your WorthOne access code</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+<style>
+:root{--navy:#0B1F33;--gold:#C6A15B;--muted:#A9B8C9}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--navy);color:#fff;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;display:grid;place-items:center;padding:24px 16px}
+.box{width:min(520px,100%);display:grid;gap:18px;text-align:center;justify-items:center}
+h1{margin:0;font-size:30px;letter-spacing:-.02em}
+p{margin:0;color:var(--muted);line-height:1.5}
+.code{font-size:clamp(24px,7vw,34px);font-weight:800;letter-spacing:.08em;border:1.5px dashed var(--gold);border-radius:14px;padding:18px 22px;color:var(--gold);user-select:all;word-break:break-all}
+.btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;padding:14px 22px;border-radius:12px;font-weight:700;font-size:15px;text-decoration:none;border:1px solid var(--gold);background:var(--gold);color:var(--navy);cursor:pointer;width:100%}
+.btn.ghost{background:transparent;color:var(--gold)}
+.row{display:grid;gap:10px;width:100%}
+.note{font-size:13px}
+.err{color:#FCA5A5}
+</style>
+</head>
+<body>
+<main class="box" id="box">
+  <img src="assets/logo.svg" width="72" height="72" alt="WorthOne">
+  <h1>Payment received</h1>
+  <p id="msg">Getting your access code…</p>
+</main>
+<script>
+(async () => {
+  const box = document.getElementById('box'), msg = document.getElementById('msg');
+  const id = new URLSearchParams(location.search).get('session_id');
+  if (!id) { msg.innerHTML = '<span class="err">This page needs the link from your Stripe checkout. If you paid and landed here without a code, email support with your Stripe receipt.</span>'; return; }
+  try {
+    const r = await fetch('/.netlify/functions/claim-code?session_id=' + encodeURIComponent(id));
+    const j = await r.json();
+    if (!r.ok || !j.code) { msg.innerHTML = '<span class="err">' + (j.error || 'We could not get your code.') + '</span>'; return; }
+    box.innerHTML = `<img src="assets/logo.svg" width="72" height="72" alt="WorthOne">
+      <h1>You're in. Welcome to WorthOne.</h1>
+      <p>This is your personal access code. Save it now: take a screenshot or copy it somewhere safe. You'll use it on each new device or browser.</p>
+      <div class="code" id="code">${j.code}</div>
+      <div class="row">
+        <a class="btn" href="/app/?code=${encodeURIComponent(j.code)}">Open WorthOne now</a>
+        <button class="btn ghost" id="copy">Copy code</button>
+      </div>
+      <p class="note">No account, no email, no password. Your financial data stays in your browser on your device. Lost your code? Come back to this page from the link in your browser history, or contact support with your Stripe receipt.</p>`;
+    document.getElementById('copy').onclick = async e => {
+      try { await navigator.clipboard.writeText(j.code); e.target.textContent = 'Copied'; }
+      catch (x) { const s = window.getSelection(), rg = document.createRange(); rg.selectNodeContents(document.getElementById('code')); s.removeAllRanges(); s.addRange(rg); e.target.textContent = 'Press Ctrl+C or Cmd+C'; }
+    };
+  } catch (e) { msg.innerHTML = '<span class="err">Could not reach the server. Refresh this page in a moment; your code will not change.</span>'; }
+})();
+</script>
+</body>
+</html>
