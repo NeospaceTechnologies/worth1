@@ -28,7 +28,7 @@ Codes are signed with your secret, so there is no database to run. You cannot sw
 ## Set up (about 30 minutes)
 
 ### 1. Stripe
-1. Stripe Dashboard → **Product catalogue** → add product **WorthOne – Lifetime access**, one-time price (for example CAD 49).
+1. Stripe Dashboard → **Product catalogue** → add product **WorthOne – Lifetime access**, one-time price of USD 10.
 2. **Payment Links** → create a link for that price.
 3. In the link's **After payment** settings choose **Don't show confirmation page → Redirect customers to your website** and enter:
    `https://YOURSITE/success.html?session_id={CHECKOUT_SESSION_ID}`

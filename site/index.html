@@ -140,7 +140,7 @@ footer a{color:#C9D4E2}
 window.WO = {
   BUY_URL: 'https://buy.stripe.com/REPLACE_WITH_YOUR_PAYMENT_LINK',  // Stripe Payment Link
   SUPPORT_EMAIL: 'support@yourdomain.com',                            // shown in the footer and FAQ
-  PRICE: '$49', REGULAR: '$79', CURRENCY: 'CAD'
+  PRICE: '$10', REGULAR: '', CURRENCY: 'USD'   // REGULAR: a crossed-out earlier price, or '' for none
 };
 </script>
 
@@ -157,7 +157,7 @@ window.WO = {
       <div class="eyebrow">Net worth · Budget · Savings · Debt payoff</div>
       <h1>Know your <em>real</em> net worth in 15 minutes.</h1>
       <p class="sub">Upload the bank statements you already have. WorthOne reads them, checks every balance to the cent, and builds your net worth, budget, savings plan and debt-free date. No typing, no formulas, no sign-up.</p>
-      <div class="ctas"><a class="btn gold buy" href="#pricing">Get lifetime access · <span class="p-price">$49</span></a><a class="btn line" href="#how">See how it works</a></div>
+      <div class="ctas"><a class="btn gold buy" href="#pricing">Get lifetime access · <span class="p-price">$10</span></a><a class="btn line" href="#how">See how it works</a></div>
       <div class="pills" aria-label="Highlights">
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5L20 7"/></svg>No sign-up</span>
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5L20 7"/></svg>No email</span>
@@ -260,8 +260,8 @@ window.WO = {
     <div class="head" style="margin-inline:auto;text-align:center;justify-items:center"><div class="eyebrow">Simple pricing</div><h2>Pay once. Use it for life.</h2><p>Less than one month of most budgeting subscriptions.</p></div>
     <div class="price">
       <div class="eyebrow">Launch price · lifetime access</div>
-      <div class="amt"><s class="p-regular">$79</s><span class="p-price">$49</span></div>
-      <div class="small"><span class="p-cur">CAD</span> · one-time payment · no subscription</div>
+      <div class="amt"><s class="p-regular"></s><span class="p-price">$10</span></div>
+      <div class="small"><span class="p-cur">USD</span> · one-time payment · no subscription</div>
       <ul>
         <li>Net worth, budget, savings and debt tracker in one app</li>
         <li>Unlimited statement uploads (PDF, CSV, Excel)</li>
@@ -271,7 +271,7 @@ window.WO = {
         <li>All future updates included</li>
         <li>No sign-up, no email, no bank login</li>
       </ul>
-      <a class="btn gold buy" href="#" style="width:100%">Get WorthOne · <span class="p-price">$49</span></a>
+      <a class="btn gold buy" href="#" style="width:100%">Get WorthOne · <span class="p-price">$10</span></a>
       <div class="small">Secure checkout by Stripe. Your access code appears right after payment.</div>
     </div>
   </div>
@@ -299,7 +299,7 @@ window.WO = {
     <img src="assets/logo.svg" width="64" height="64" alt="">
     <h2>Stop guessing. Know your number.</h2>
     <p style="color:var(--muted);font-size:18px;max-width:36em">Fifteen minutes from now you could know exactly what you're worth, where your money goes and when you'll be debt-free.</p>
-    <a class="btn gold buy" href="#">Get lifetime access · <span class="p-price">$49</span></a>
+    <a class="btn gold buy" href="#">Get lifetime access · <span class="p-price">$10</span></a>
   </div>
 </section>
 
@@ -316,7 +316,7 @@ window.WO = {
   const W = window.WO;
   document.querySelectorAll('a.buy').forEach(a => { if (!a.getAttribute('href') || a.getAttribute('href') === '#') a.href = W.BUY_URL; });
   document.querySelectorAll('.p-price').forEach(e => e.textContent = W.PRICE);
-  document.querySelectorAll('.p-regular').forEach(e => e.textContent = W.REGULAR);
+  document.querySelectorAll('.p-regular').forEach(e => { e.textContent = W.REGULAR; e.hidden = !W.REGULAR; });
   document.querySelectorAll('.p-cur').forEach(e => e.textContent = W.CURRENCY);
   document.querySelectorAll('.sup-email').forEach(e => e.textContent = W.SUPPORT_EMAIL);
 })();
