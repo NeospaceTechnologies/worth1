@@ -235,7 +235,7 @@ const INST = [
   [/scotiabank|bank of nova scotia/i, 'Scotiabank'], [/\bBMO\b|bank of montreal/i, 'BMO'], [/\bCIBC\b/i, 'CIBC'],
   [/tangerine/i, 'Tangerine'], [/simplii/i, 'Simplii'], [/\bEQ Bank\b/i, 'EQ Bank'], [/desjardins/i, 'Desjardins'],
   [/national bank/i, 'National Bank'], [/wealthsimple/i, 'Wealthsimple'], [/questrade/i, 'Questrade'],
-  [/american express|amex/i, 'American Express'], [/capital one/i, 'Capital One'], [/pc financial/i, 'PC Financial'],
+  [/american express|amex/i, 'American Express'], [/chase\b|jpmorgan/i, 'Chase'], [/bank of america/i, 'Bank of America'], [/wells fargo/i, 'Wells Fargo'], [/citibank|\bciti\b/i, 'Citi'], [/barclays/i, 'Barclays'], [/lloyds/i, 'Lloyds'], [/natwest/i, 'NatWest'], [/monzo/i, 'Monzo'], [/revolut/i, 'Revolut'], [/access bank/i, 'Access Bank'], [/guaranty trust|\bgtbank|\bgtco\b/i, 'GTBank'], [/zenith bank/i, 'Zenith Bank'], [/first bank of nigeria|firstbank/i, 'First Bank'], [/united bank for africa|\buba\b/i, 'UBA'], [/capital one/i, 'Capital One'], [/pc financial/i, 'PC Financial'],
   [/rogers bank/i, 'Rogers Bank'], [/\bneo financial|neo card/i, 'Neo Financial'], [/koho/i, 'KOHO'], [/hsbc/i, 'HSBC'],
   [/meridian/i, 'Meridian'], [/atb financial/i, 'ATB'], [/coast capital/i, 'Coast Capital'], [/servus/i, 'Servus'],
   [/chase/i, 'Chase'], [/bank of america/i, 'Bank of America'], [/wells fargo/i, 'Wells Fargo'], [/barclays/i, 'Barclays'],
@@ -485,7 +485,7 @@ E.guessMapping = function (header) {
 
 // Wealthsimple activities export
 function isWealthsimple(header) { return header.includes('activity_type') && header.includes('net_cash_amount') && header.includes('account_type'); }
-const WS_TYPE = { chequing: 'chequing', cash: 'chequing', rrsp: 'rrsp', tfsa: 'tfsa', fhsa: 'investment', resp: 'investment', 'non-registered': 'investment', 'personal': 'investment', crypto: 'investment', lira: 'investment', rrif: 'investment' };
+const WS_TYPE = { chequing: 'chequing', cash: 'chequing', rrsp: 'retirement', tfsa: 'taxfree', fhsa: 'taxfree', resp: 'education', 'non-registered': 'brokerage', 'personal': 'brokerage', crypto: 'crypto', lira: 'retirement', rrif: 'retirement' };
 function parseWealthsimple(rows, fileName) {
   const h = rows[0]; const ix = n => h.indexOf(n);
   const byAcct = {};
@@ -510,7 +510,12 @@ function parseWealthsimple(rows, fileName) {
   });
 }
 
-const TYPE_NAME = { chequing: 'Chequing', savings: 'Savings', credit: 'Credit card', loc: 'Line of credit', loan: 'Loan', rrsp: 'RRSP', tfsa: 'TFSA', investment: 'Investment' };
+const TYPE_NAME = { chequing: 'Checking', savings: 'Savings', credit: 'Credit card', loc: 'Line of credit', loan: 'Loan', brokerage: 'Stocks & ETFs', retirement: 'Retirement / pension', taxfree: 'Tax-free savings account', funds: 'Mutual funds', bonds: 'Bonds & fixed deposits', education: 'Education savings', crypto: 'Crypto', investment: 'Other investment' };
+const INV_TYPES = ['brokerage', 'retirement', 'taxfree', 'funds', 'bonds', 'education', 'crypto', 'investment'];
+// Budget line for money put into each kind of investment account.
+const INV_LINE = { retirement: ['Savings', 'SAVINGS', 'Retirement'], taxfree: ['Savings', 'SAVINGS', 'Tax-free Savings'], brokerage: ['Savings', 'SAVINGS', 'Stocks & ETFs'], education: ['Savings', 'SAVINGS', 'Education Savings'] };
+const invLine = type => { const l = INV_LINE[type] || ['Investment', 'INVESTMENTS', 'Other Investment Portfolios >12 months']; return { type: l[0], cat: l[1], line: l[2] }; };
+E.INV_TYPES = INV_TYPES; E.invLine = invLine;
 E.parseTabular = function (rows, fileName, mapping, meta) {
   if (!rows.length) return { stmts: [], needsMapping: false };
   const header = rows[0].map(c => String(c).trim());
@@ -688,11 +693,11 @@ E.CATEGORIES = [
   ['Expense', 'HOME EXPENSE', ['Rent/Mortgage', 'Internet/Wifi', 'Utilities (Light, Water, Gas)', 'Home Insurance', 'Telephone bill', 'Home Improvement', 'Maintenance or repairs', 'TV Cable', 'Lawn Mowing', 'Property Tax', 'Snow removal', 'Appliance', 'Groceries', 'Other Home Related Expenses']],
   ['Expense', 'GIVING', ['Tithe', 'Offering', 'Gifts', 'Black Tax', 'Other Giving']],
   ['Subscription', 'SUBSCRIPTION', ['Amazon', 'Netflix', 'Google', 'Microsoft', 'Youtube', 'Linkedin Premium', 'Other Subscriptions']],
-  ['Savings', 'SAVINGS', ['Emergency Fund', 'TFSA', 'RRSP', 'Stocks', 'RESP', 'Investment for kids', 'Other Savings Related Funds']],
+  ['Savings', 'SAVINGS', ['Emergency Fund', 'Retirement', 'Tax-free Savings', 'Stocks & ETFs', 'Education Savings', 'Investment for kids', 'Other Savings Related Funds']],
   ['Investment', 'INVESTMENTS', ['Other Investment Portfolios >12 months', 'Other Investment Related Funds']],
   ['Expense', 'TRANSPORTATION', ['Car Payment', 'Car Insurance', 'Car Gas', 'Car Maintenance', 'Bus/Train', 'Parking/Tolls', 'Uber/Lyft', 'Other Transportation']],
   ['Expense', 'HEALTH EXPENSE', ['Life Insurance', 'Medication', 'Pet Care', 'Health & Dental Insurance', 'Recreation/Sport', 'Gym/Fitness', 'Other Health']],
-  ['Expense', 'STATUTORY EXPENSES', ['Federal Tax', 'Provincial Tax', 'Child Support', 'CPP', 'Employment Insurance', 'Employment Benefit Deduction']],
+  ['Expense', 'STATUTORY EXPENSES', ['Federal Tax', 'State/Provincial Tax', 'Child Support', 'Pension/Social Security', 'Employment Insurance', 'Employment Benefit Deduction']],
   ['Expense', 'OTHER LIVING EXPENSES', ['Child Care/Daycare', 'Clothing', 'Dining/Eat out', 'Hair Grooming', 'Personal Care', 'Coffee', 'Others', 'Career/Personal Development and Trainings', 'Tuition Fee', 'Kids Toys & Essentials', 'Vacation', 'Movies/Dates/Parties', 'Other']],
   ['Debt', 'LOANS & REPAYMENTS', ['Student Loan', 'Credit Card', 'Line of Credit', 'Bank Fees', 'Personal Loan', 'Other Loan Repayments']],
   ['Business', 'BUSINESS', ['E-commerce Purchases', 'E-commerce Automation', 'Software & Tools', 'Advertising', 'Other Business Expenses']],
@@ -806,10 +811,10 @@ E.categorize = function (t, acct, userRules, ownNames) {
     if (/WS Investments|Investment WS/i.test(d)) return { type: 'Savings', cat: 'SAVINGS', line: 'Other Savings Related Funds', conf: false };
     return { type: 'Transfer', cat: 'TRANSFER', line: 'Between own accounts', conf: false };
   }
-  if (acct.type === 'rrsp' && /deposit|contribution/i.test(d) && t.amount > 0) return { type: 'Savings', cat: 'SAVINGS', line: 'RRSP', conf: true };
-  if (acct.type === 'tfsa' && /deposit|contribution/i.test(d) && t.amount > 0) return { type: 'Savings', cat: 'SAVINGS', line: 'TFSA', conf: true };
-  if (acct.type === 'investment' && /deposit|contribution/i.test(d) && t.amount > 0) return { type: 'Investment', cat: 'INVESTMENTS', line: 'Other Investment Portfolios >12 months', conf: true };
-  if (/WEALTHSIMPLE|QUESTRADE|RRSP|TFSA/i.test(d) && !inflow) return { type: 'Savings', cat: 'SAVINGS', line: /RRSP/i.test(d) ? 'RRSP' : 'TFSA', conf: false };
+  if (INV_TYPES.includes(acct.type) && /deposit|contribution/i.test(d) && t.amount > 0) return { ...invLine(acct.type), conf: true };
+  if (/\b(RRSP|401\s?K|IRA|PENSION|SIPP|SUPERANNUATION|RETIREMENT)\b/i.test(d) && !inflow) return { type: 'Savings', cat: 'SAVINGS', line: 'Retirement', conf: false };
+  if (/\b(TFSA|ISA|ROTH)\b/i.test(d) && !inflow) return { type: 'Savings', cat: 'SAVINGS', line: 'Tax-free Savings', conf: false };
+  if (/WEALTHSIMPLE|QUESTRADE|ROBINHOOD|FIDELITY|VANGUARD|SCHWAB|E\*?TRADE|INTERACTIVE BROKERS|TRADING 212|BAMBOO|CHAKA|RISEVEST/i.test(d) && !inflow) return { type: 'Savings', cat: 'SAVINGS', line: 'Stocks & ETFs', conf: false };
   for (const [re, type, cat, line, conf, only] of E.DEFAULT_RULES) {
     if (only && only !== acct.kind) continue;
     if (re.test(d)) {
@@ -861,15 +866,14 @@ E.matchTransfers = function (txns, accounts) {
       const pid = 'p_' + t.id;
       const a1 = byId[t.acctId], a2 = byId[best.acctId];
       const pairType = (a1.kind === 'liability' && a1.type === 'credit') || (a2.kind === 'liability' && a2.type === 'credit') ? 'cc' :
-        (['rrsp', 'tfsa', 'investment'].includes(a1.type) || ['rrsp', 'tfsa', 'investment'].includes(a2.type)) ? 'inv' :
+        (INV_TYPES.includes(a1.type) || INV_TYPES.includes(a2.type)) ? 'inv' :
           (a1.kind === 'liability' || a2.kind === 'liability') ? 'loan' : 'own';
       for (const [x, ax, other] of [[t, a1, best], [best, a2, t]]) {
         x.pair = other.id; x.pairId = pid; x.conf = true; x.budgetSide = false;
         if (pairType === 'cc') { x.type = 'Transfer'; x.cat = 'TRANSFER'; x.line = 'Credit card payment'; x.budgetSide = ax.kind === 'liability'; }
         else if (pairType === 'inv') {
-          const inv = ['rrsp', 'tfsa', 'investment'].includes(ax.type) ? ax : (ax === a1 ? a2 : a1);
-          const line = inv.type === 'rrsp' ? 'RRSP' : inv.type === 'tfsa' ? 'TFSA' : null;
-          x.type = line ? 'Savings' : 'Investment'; x.cat = line ? 'SAVINGS' : 'INVESTMENTS'; x.line = line || 'Other Investment Portfolios >12 months';
+          const inv = INV_TYPES.includes(ax.type) ? ax : (ax === a1 ? a2 : a1);
+          const il = invLine(inv.type); x.type = il.type; x.cat = il.cat; x.line = il.line;
           x.budgetSide = ax === inv && x.amount > 0;
           if (x.amount < 0 && ax === inv) { x.type = 'Transfer'; x.cat = 'TRANSFER'; x.line = 'Between own accounts'; x.budgetSide = false; } // withdrawal from investment
         }
@@ -895,8 +899,9 @@ E.parseQuick = function (s) {
   if (/\b(loan|borrow(ed)?)\b.*\bfrom\b|\bborrowed\b|\bloan from\b/i.test(lo)) return { kind: 'borrow', amount, who: (rest.match(/from\s+(.+)$/i) || [])[1] || 'Personal loan', desc: rest };
   if (/paid back|repay|repaid|loan payment|pay back/i.test(lo)) return { kind: 'repay', amount, desc: rest };
   if (/salary|pay ?cheque|payroll|income|got paid|received|refund/i.test(lo)) return { kind: 'income', amount, desc: rest, line: /refund/i.test(lo) ? 'Tax Refund' : 'Income 1' };
-  if (/\btfsa\b/i.test(lo)) return { kind: 'save', amount, line: 'TFSA', desc: rest };
-  if (/\brrsp\b/i.test(lo)) return { kind: 'save', amount, line: 'RRSP', desc: rest };
+  if (/\b(tfsa|isa|roth|tax[- ]free)\b/i.test(lo)) return { kind: 'save', amount, line: 'Tax-free Savings', desc: rest };
+  if (/\b(rrsp|401\s?k|ira|pension|retirement|sipp)\b/i.test(lo)) return { kind: 'save', amount, line: 'Retirement', desc: rest };
+  if (/\b(stocks?|etfs?|shares)\b/i.test(lo)) return { kind: 'save', amount, line: 'Stocks & ETFs', desc: rest };
   if (/emergency/i.test(lo)) return { kind: 'save', amount, line: 'Emergency Fund', desc: rest };
   if (/invest/i.test(lo)) return { kind: 'invest', amount, desc: rest };
   return { kind: 'spend', amount, merchant: at || rest.replace(/^(spent|paid|bought)\s*/i, '') || 'Purchase', desc: rest };
@@ -914,16 +919,45 @@ const r2 = E.r2;
 let _n = 0;
 const uid = p => (p || 'id') + '_' + Date.now().toString(36) + '_' + (++_n).toString(36) + Math.random().toString(36).slice(2, 6);
 C.uid = uid;
-const INV = ['rrsp', 'tfsa', 'investment'];
+const INV = E.INV_TYPES;
 C.INV = INV;
-C.TYPE_LABEL = { chequing: 'Chequing', savings: 'Savings', credit: 'Credit card', loc: 'Line of credit', loan: 'Loan', rrsp: 'RRSP', tfsa: 'TFSA', investment: 'Investment', other: 'Other asset', property: 'Property', vehicle: 'Vehicle', business: 'Business' };
+C.TYPE_LABEL = { chequing: 'Checking', savings: 'Savings', credit: 'Credit card', loc: 'Line of credit', loan: 'Loan', brokerage: 'Stocks & ETFs', retirement: 'Retirement / pension', taxfree: 'Tax-free savings account', funds: 'Mutual funds', bonds: 'Bonds & fixed deposits', education: 'Education savings', crypto: 'Crypto', investment: 'Other investment', other: 'Other asset', property: 'Property', vehicle: 'Vehicle', business: 'Business' };
 C.ownerOf = a => a.owner || (a.type === 'business' ? 'business' : 'personal');
 C.kindOf = type => ['credit', 'loc', 'loan'].includes(type) ? 'liability' : 'asset';
+// <option> list for an account-type picker, grouped so the investment kinds sit together.
+C.typeOptions = function (selected, keep) {
+  const groups = [['Bank accounts', ['chequing', 'savings']], ['Investments', INV], ['Borrowing', ['credit', 'loc', 'loan']], ['Other assets', ['property', 'vehicle', 'business', 'other']]];
+  return groups.map(([g, ks]) => { const o = ks.filter(k => !keep || keep(k)).map(k => `<option value="${k}" ${k === selected ? 'selected' : ''}>${C.TYPE_LABEL[k]}</option>`).join(''); return o ? `<optgroup label="${g}">${o}</optgroup>` : ''; }).join('');
+};
+// Older saves used Canada-only types and line names; bring them up to date.
+C.migrate = function (S) {
+  if (!S || S.schema >= 2) return S;
+  const TYPE = { rrsp: 'retirement', tfsa: 'taxfree' };
+  const LINE = { 'SAVINGS|TFSA': 'Tax-free Savings', 'SAVINGS|RRSP': 'Retirement', 'SAVINGS|Stocks': 'Stocks & ETFs', 'SAVINGS|RESP': 'Education Savings', 'STATUTORY EXPENSES|Provincial Tax': 'State/Provincial Tax', 'STATUTORY EXPENSES|CPP': 'Pension/Social Security' };
+  const key = k => { const n = LINE[k]; return n ? k.split('|')[0] + '|' + n : k; };
+  const reKeys = o => { if (!o) return o; const out = {}; for (const [k, v] of Object.entries(o)) out[key(k)] = v; return out; };
+  for (const a of S.accounts || []) if (TYPE[a.type]) a.type = TYPE[a.type];
+  for (const s of S.statements || []) if (TYPE[s.type]) s.type = TYPE[s.type];
+  for (const t of [...(S.txns || []), ...(S.rules || [])]) if (t.cat && LINE[t.cat + '|' + t.line]) t.line = LINE[t.cat + '|' + t.line];
+  for (const y of Object.keys(S.budget || {})) S.budget[y] = reKeys(S.budget[y]);
+  if (S.cats) { S.cats.hidden = reKeys(S.cats.hidden); S.cats.renamed = reKeys(S.cats.renamed); }
+  S.tags = reKeys(S.tags);
+  const GT = { tfsa: 'taxfree', rrsp: 'retirement', fhsa: 'taxfree', resp: 'education' };
+  for (const g of S.goals || []) { if (GT[g.type]) g.type = GT[g.type]; if (g.line) g.line = key(g.line); }
+  S.schema = 2;
+  return S;
+};
 
+// Starting currency from the browser's region; the user can change it in setup.
+C.guessCurrency = function () {
+  const R = { US: 'USD', CA: 'CAD', GB: 'GBP', NG: 'NGN', AU: 'AUD', GH: 'GHS', KE: 'KES', ZA: 'ZAR', IN: 'INR', IE: 'EUR', DE: 'EUR', FR: 'EUR', ES: 'EUR', IT: 'EUR', NL: 'EUR', PT: 'EUR', BE: 'EUR', AT: 'EUR', FI: 'EUR' };
+  try { const l = (typeof navigator !== 'undefined' && (navigator.languages || [navigator.language])) || []; for (const x of l) { const m = /[-_]([A-Z]{2})\b/.exec(x || ''); if (m && R[m[1]]) return R[m[1]]; } } catch (e) { }
+  return 'USD';
+};
 C.fresh = function () {
   return {
-    v: 1, setupDone: false, created: new Date().toISOString(),
-    profile: { name: '', country: 'Canada', currency: 'CAD', ownNames: [] },
+    v: 1, schema: 2, setupDone: false, created: new Date().toISOString(),
+    profile: { name: '', country: '', currency: C.guessCurrency(), ownNames: [] },
     accounts: [], statements: [], txns: [], rules: [], imports: [],
     cats: { hidden: {}, renamed: {}, added: [] },
     tags: {}, split: { Needs: 50, Wants: 30, Savings: 20 },
@@ -1446,7 +1480,7 @@ let S = null, D = null, saveOk = true;
 const ui = { screen: 'overview', range: '1M', tx: { month: '', acct: '', cat: '', type: '', biz: '', q: '', limit: 150 }, budgetYear: String(new Date().getFullYear()), budgetMonth: 'YTD', budgetTab: 'bva', spendRange: 'YTD', ob: null };
 
 function load() {
-  try { const raw = localStorage.getItem(KEY); if (raw) { const s = JSON.parse(raw); if (s && s.v) return s; } } catch (e) { }
+  try { const raw = localStorage.getItem(KEY); if (raw) { const s = JSON.parse(raw); if (s && s.v) return C.migrate(s); } } catch (e) { }
   return null;
 }
 function save() {
@@ -1456,12 +1490,12 @@ function recompute() { D = C.derive(S); }
 function commitChange(msg) { recompute(); save(); render(); if (msg) toast(msg); }
 
 /* ----- money ----- */
-function cur() { return (S && S.profile.currency) || 'CAD'; }
+function cur() { return (S && S.profile.currency) || 'USD'; }
 function money(n, opts) {
   opts = opts || {};
   if (S && S.privacy && !opts.show) return '•••••';
   const v = n || 0;
-  const f = new Intl.NumberFormat('en-CA', { style: 'currency', currency: cur(), minimumFractionDigits: opts.whole ? 0 : 2, maximumFractionDigits: opts.whole ? 0 : 2 });
+  const f = new Intl.NumberFormat('en-US', { style: 'currency', currency: cur(), currencyDisplay: 'narrowSymbol', minimumFractionDigits: opts.whole ? 0 : 2, maximumFractionDigits: opts.whole ? 0 : 2 });
   let s = f.format(Math.abs(v));
   if (v < -0.0049) s = '−' + s;
   else if (opts.sign && v > 0.0049) s = '+' + s;
@@ -1469,10 +1503,11 @@ function money(n, opts) {
 }
 const cls = n => n > 0.0049 ? 'pos' : n < -0.0049 ? 'neg' : '';
 const pct = (n, d) => (isFinite(n) ? (n * 100).toFixed(d == null ? 0 : d) + '%' : '—');
+function curSym() { try { return (new Intl.NumberFormat('en-US', { style: 'currency', currency: cur(), currencyDisplay: 'narrowSymbol' }).formatToParts(0).find(p => p.type === 'currency') || {}).value || '$'; } catch (e) { return '$'; } }
 function moneyCompact(n) {
   if (S && S.privacy) return '•••';
   const a = Math.abs(n); const s = a >= 1e6 ? (a / 1e6).toFixed(1) + 'M' : a >= 1e3 ? (a / 1e3).toFixed(a >= 1e4 ? 0 : 1) + 'k' : a.toFixed(0);
-  return (n < 0 ? '−' : '') + '$' + s;
+  return (n < 0 ? '−' : '') + curSym() + s;
 }
 
 /* ----- toast / tooltip ----- */
@@ -1868,7 +1903,7 @@ function mapForm(m, idx) {
   return `<div class="card stack"><div class="row"><h3 class="grow">${esc(m.file)}</h3><span class="chip warn">${m.note ? 'Check columns' : 'Needs column mapping'}</span></div>${m.note ? `<div class="small muted">${esc(m.note)}${m.rows.length > 6 ? ` First 5 of ${m.rows.length - 1} rows shown.` : ''}</div>` : ''}
   <div class="tw"><table><tr>${m.header.map(h => `<th>${esc(h)}</th>`).join('')}</tr>${(m.sample || []).map(r => `<tr>${m.header.map((_, i) => `<td>${esc(r[i])}</td>`).join('')}</tr>`).join('')}</table></div>
   <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">${opt('date', 'Date', 1)}${opt('desc', 'Description', 1)}${opt('amount', 'Amount (one column)')}${opt('wd', 'Withdrawal')}${opt('dep', 'Deposit')}${opt('bal', 'Balance')}
-  <label class="f">Account type<select data-mapmeta="${idx}" data-k="type">${Object.entries(C.TYPE_LABEL).filter(([k]) => !['other', 'property', 'vehicle', 'business'].includes(k)).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
+  <label class="f">Account type<select data-mapmeta="${idx}" data-k="type">${C.typeOptions('chequing', k => !['other', 'property', 'vehicle', 'business'].includes(k))}</select></label>
   <label class="f">Bank name<input type="text" data-mapmeta="${idx}" data-k="institution" placeholder="e.g. TD" value="${esc(m.inst || '')}"></label></div>
   <div class="small muted">Use either one Amount column, or Withdrawal and Deposit columns. For credit cards, positive amounts are read as payments unless you tick the box.</div>
   <label class="row small"><input type="checkbox" data-mapmeta="${idx}" data-k="cardSignsAsCharges" ${m.note ? 'checked' : ''}> On this card file, positive amounts are purchases</label></div>`;
@@ -1899,7 +1934,7 @@ function renderOnboarding() {
       <p>Upload your bank, credit card and investment statements. WorthOne reads them in this browser, checks every balance against the statement, and builds your net worth, budget and goals from what it finds.</p>
       <div class="drop" id="drop">
         <div class="row"><label class="btn primary" style="cursor:pointer">${icon('upload')} Upload bank statements<input id="fileIn" type="file" multiple hidden></label><span style="color:var(--hero-muted);font-size:13px">or drop files here</span></div>
-        <div style="color:var(--hero-muted);font-size:12.5px">PDF, Word, Excel, CSV, OFX/QFX, photos or screenshots · chequing, savings, credit cards, lines of credit, RRSP, TFSA, brokerage · several files at once</div>
+        <div style="color:var(--hero-muted);font-size:12.5px">PDF, Word, Excel, CSV, OFX/QFX, photos or screenshots · checking, savings, credit cards, loans, retirement and investment accounts · several files at once</div>
       </div>
       <div style="color:var(--hero-muted);font-size:12px">WorthOne never asks for bank passwords. Your files are read on this device and stay in this browser. Have a backup? Drop the .json file here to restore it.</div>
     </section>
@@ -1960,7 +1995,7 @@ function accountsReview(st, onboarding) {
     const isNew = st.accounts.includes(a);
     return `<tr>
       <td>${isNew ? `<input type="text" data-acct-name="${a.id}" value="${esc(a.name)}" style="width:100%;min-width:160px">` : `<b>${esc(a.name)}</b> <span class="chip">existing</span>`}<div class="tiny muted" style="margin-top:3px">${esc(a.institution)} ${esc(a.number || '')}</div></td>
-      <td>${isNew ? `<select data-acct-type="${a.id}">${Object.entries(C.TYPE_LABEL).filter(([k]) => !['other', 'property', 'vehicle', 'business'].includes(k)).map(([k, v]) => `<option value="${k}" ${k === a.type ? 'selected' : ''}>${v}</option>`).join('')}</select><select data-acct-owner="${a.id}" aria-label="Belongs to" style="margin-top:6px;display:block"><option value="personal" ${C.ownerOf(a) === 'personal' ? 'selected' : ''}>Personal</option><option value="business" ${C.ownerOf(a) === 'business' ? 'selected' : ''}>Business</option></select>` : esc(C.TYPE_LABEL[a.type])}</td>
+      <td>${isNew ? `<select data-acct-type="${a.id}">${C.typeOptions(a.type, k => !['other', 'property', 'vehicle', 'business'].includes(k))}</select><select data-acct-owner="${a.id}" aria-label="Belongs to" style="margin-top:6px;display:block"><option value="personal" ${C.ownerOf(a) === 'personal' ? 'selected' : ''}>Personal</option><option value="business" ${C.ownerOf(a) === 'business' ? 'selected' : ''}>Business</option></select>` : esc(C.TYPE_LABEL[a.type])}</td>
       <td class="small">${ss.length ? dLabel(ss[0].start) + ' – ' + dLabel(ss[ss.length - 1].end) : ''}<div class="tiny muted">${ss.length} statement${ss.length === 1 ? '' : 's'}</div></td>
       <td class="n">${a.opening && isNew ? money(a.opening.amount) : '—'}</td>
       <td class="n">${closing != null ? money(closing) : `<span class="muted">${money(st.txns.filter(t => t.acctId === a.id).reduce((s, t) => s + t.amount, (a.opening || {}).amount || 0))}</span>`}</td>
@@ -2032,8 +2067,8 @@ function setupForm() {
   return `<div class="stack"><div><h1>A few quick questions</h1><p class="muted" style="margin:6px 0 0">Everything here is optional and can be changed later in Settings.</p></div>
   <div class="card stack"><h3>About you</h3><div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
     <label class="f">Your name<input type="text" id="su-name" value="${esc(p.name)}" placeholder="First name"></label>
-    <label class="f">Country<input type="text" id="su-country" value="${esc(p.country || 'Canada')}"></label>
-    <label class="f">Currency<select id="su-cur">${['CAD', 'USD', 'GBP', 'EUR', 'NGN', 'AUD', 'GHS', 'KES', 'ZAR', 'INR'].map(c => `<option ${c === (p.currency || 'CAD') ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
+    <label class="f">Country<input type="text" id="su-country" value="${esc(p.country || '')}" placeholder="e.g. United States"></label>
+    <label class="f">Currency<select id="su-cur">${['USD', 'CAD', 'GBP', 'EUR', 'NGN', 'AUD', 'GHS', 'KES', 'ZAR', 'INR'].map(c => `<option ${c === (p.currency || 'USD') ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
     <label class="f">Names on your accounts <input type="text" id="su-own" value="${esc((p.ownNames || []).join(', '))}" placeholder="As shown on e-Transfers, comma separated"></label></div>
     <div class="tiny muted">The account names help WorthOne spot e-Transfers you send to yourself.</div>
     <label class="f">Do you buy for a business? List those merchants<input type="text" id="su-biz" placeholder="e.g. ebay, amazon, autods, shopify"></label>
@@ -2067,7 +2102,7 @@ function readSetup() {
   const assets = $$('[data-asset]').map(r => ({ name: $('[data-k=name]', r).value.trim(), value: $('[data-k=value]', r).value, date: todayISO() })).filter(l => l.name && +l.value);
   const inc = v('su-income');
   return {
-    profile: { name: v('su-name').trim(), country: v('su-country').trim() || 'Canada', currency: v('su-cur') || 'CAD', ownNames: v('su-own').split(',').map(s => s.trim()).filter(Boolean) },
+    profile: { name: v('su-name').trim(), country: v('su-country').trim(), currency: v('su-cur') || 'USD', ownNames: v('su-own').split(',').map(s => s.trim()).filter(Boolean) },
     closed, liabilities, assets,
     target: v('su-target') ? { amount: +v('su-target'), date: v('su-tdate') || null } : null,
     income: inc ? { amount: +inc, source: 'manual' } : { amount: Math.round(detectIncome()), source: 'detected', skipBudget: true },
@@ -2293,7 +2328,7 @@ SCREEN_FN.accounts = function () {
       <div class="row"><div class="bal num grow ${a.kind === 'liability' && A.display > 0 ? 'neg' : ''}">${money(a.kind === 'liability' ? -A.display : A.display)}</div>${spark(a.id)}</div>
       <div class="row small muted"><span>In net worth: <b style="color:var(--text)">${C.counts(a) ? 'Yes' : 'No'}</b></span><span>Last statement: <b style="color:var(--text)">${ss.length ? dLabel(ss[0].end) : a.manual ? 'Manual' : '—'}</b></span>${checks.length ? (bad ? `<span class="chip bad">✗ ${bad} off</span>` : `<span class="chip ok">✓ ${checks.length} reconciled</span>`) : ''}</div>
       ${a.status === 'closed' ? (() => { const ce = S.txns.find(t => t.acctId === a.id && t.closing); return `<div class="tiny muted">Closed${a.closedOn ? ' ' + dLabel(a.closedOn) : ''} · ending balance $0.00${ce ? ` (closing entry cleared ${money(Math.abs(ce.amount))})` : ''}${Math.abs(A.bal) > 0.004 ? ` · <span class="neg">ledger still shows ${money(A.bal)}</span>` : ''}</div>`; })() : ''}
-      <div class="row" data-stop="1"><button class="btn sm" data-act="acct-edit" data-id="${a.id}">Edit</button>${a.status === 'closed' ? `<button class="btn sm" data-act="acct-reopen" data-id="${a.id}">Reopen</button>` : `<button class="btn sm" data-act="acct-close" data-id="${a.id}">Mark closed</button>`}${['rrsp', 'tfsa', 'investment', 'other', 'property', 'vehicle', 'business'].includes(a.type) ? `<button class="btn sm" data-act="acct-value" data-id="${a.id}">Update value</button>` : ''}</div></div>`;
+      <div class="row" data-stop="1"><button class="btn sm" data-act="acct-edit" data-id="${a.id}">Edit</button>${a.status === 'closed' ? `<button class="btn sm" data-act="acct-reopen" data-id="${a.id}">Reopen</button>` : `<button class="btn sm" data-act="acct-close" data-id="${a.id}">Mark closed</button>`}${[...C.INV, 'other', 'property', 'vehicle', 'business'].includes(a.type) ? `<button class="btn sm" data-act="acct-value" data-id="${a.id}">Update value</button>` : ''}</div></div>`;
   };
   const groups = [['Cash', a => ['chequing', 'savings'].includes(a.type)], ['Investments', a => C.INV.includes(a.type)], ['Credit & loans', a => a.kind === 'liability'], ['Other assets', a => a.kind === 'asset' && !['chequing', 'savings'].includes(a.type) && !C.INV.includes(a.type)]];
   return `${pageHead('Accounts', `${S.accounts.length} accounts · ${S.accounts.filter(a => a.status === 'closed').length} closed`, `<button class="btn" data-act="add-asset">+ Asset</button><button class="btn" data-act="add-liab">+ Liability</button><button class="btn primary" data-go="statements">${icon('upload', 15)} Upload</button>`)}
@@ -2304,7 +2339,7 @@ SCREEN_FN.accounts = function () {
 function acctEdit(id) {
   const a = D.byId[id];
   openModal(`${mh('Edit account')}<label class="f">Name<input type="text" id="ae-name" value="${esc(a.name)}"></label>
-  <label class="f">Type<select id="ae-type">${Object.entries(C.TYPE_LABEL).filter(([k]) => C.kindOf(k) === a.kind).map(([k, v]) => `<option value="${k}" ${k === a.type ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+  <label class="f">Type<select id="ae-type">${C.typeOptions(a.type, k => C.kindOf(k) === a.kind)}</select></label>
   <label class="f">Belongs to<select id="ae-owner"><option value="personal" ${C.ownerOf(a) === 'personal' ? 'selected' : ''}>Personal (me)</option><option value="business" ${C.ownerOf(a) === 'business' ? 'selected' : ''}>Business</option></select></label>
   <label class="row"><input type="checkbox" id="ae-closed" ${a.status === 'closed' ? 'checked' : ''}> This account is closed (shows $0, left out of net worth, history kept)</label>
   <label class="row"><input type="checkbox" id="ae-incl" ${a.included ? 'checked' : ''}> Include in net worth</label>
@@ -2845,7 +2880,7 @@ function ruleEdit(id) {
 /* ---------- Quick add ---------- */
 function quickAdd() {
   openModal(`${mh('Quick add', 'Type it the way you would say it')}<input type="text" id="qa-in" placeholder="Spent $48 at Costco" autocomplete="off">
-  <div class="row small muted" style="gap:6px">${['Spent $48 at Costco', 'Paid back loan $500', 'Salary $2,000', 'TFSA $100', 'Loan from friend $1,000'].map(x => `<button class="chip" data-act="qa-ex" data-x="${esc(x)}" style="border:0;cursor:pointer">${esc(x)}</button>`).join('')}</div>
+  <div class="row small muted" style="gap:6px">${['Spent $48 at Costco', 'Paid back loan $500', 'Salary $2,000', 'Invested $100 in stocks', 'Loan from friend $1,000'].map(x => `<button class="chip" data-act="qa-ex" data-x="${esc(x)}" style="border:0;cursor:pointer">${esc(x)}</button>`).join('')}</div>
   <div id="qa-card"></div>`, { mount: m => { const i = $('#qa-in', m); i.addEventListener('keydown', e => { if (e.key === 'Enter') qaParse(); }); } });
 }
 function qaParse() {
@@ -2856,7 +2891,7 @@ function qaParse() {
   let guess = { type: 'Expense', key: 'OTHER LIVING EXPENSES|Others', acct: (cash[0] || {}).id, title: '', desc: q.desc };
   if (q.kind === 'spend') { const c = E.categorize({ desc: q.merchant, amount: -q.amount }, { kind: 'asset', type: 'chequing' }, S.rules, []); guess = { ...guess, key: c.cat + '|' + c.line, title: `Spending ${money(q.amount)} at ${q.merchant}`, desc: q.merchant }; }
   if (q.kind === 'income') guess = { ...guess, key: 'INCOME|' + q.line, title: `Income ${money(q.amount)}` };
-  if (q.kind === 'save') { const inv = S.accounts.find(a => a.type === (q.line === 'TFSA' ? 'tfsa' : q.line === 'RRSP' ? 'rrsp' : 'savings') && a.status !== 'closed'); guess = { ...guess, key: 'SAVINGS|' + q.line, title: `Move ${money(q.amount)} to ${q.line}`, to: inv && inv.id }; }
+  if (q.kind === 'save') { const inv = S.accounts.find(a => a.type === ({ 'Tax-free Savings': 'taxfree', Retirement: 'retirement', 'Stocks & ETFs': 'brokerage' }[q.line] || 'savings') && a.status !== 'closed'); guess = { ...guess, key: 'SAVINGS|' + q.line, title: `Move ${money(q.amount)} to ${q.line}`, to: inv && inv.id }; }
   if (q.kind === 'invest') { const inv = S.accounts.find(a => a.type === 'investment' && a.status !== 'closed'); guess = { ...guess, key: 'INVESTMENTS|Other Investment Portfolios >12 months', title: `Invest ${money(q.amount)}`, to: inv && inv.id }; }
   if (q.kind === 'repay') guess = { ...guess, key: 'LOANS & REPAYMENTS|Personal Loan', title: `Repay ${money(q.amount)}`, loan: (loans.find(a => a.type === 'loan') || loans[0] || {}).id };
   if (q.kind === 'borrow') guess = { ...guess, title: `Borrowed ${money(q.amount)} · creates a liability, not income`, who: q.who };
@@ -2927,13 +2962,15 @@ const IV_LABEL = { weekly: 'Weekly', biweekly: 'Every 2 weeks', monthly: 'Monthl
 /* ================= SAVINGS & INVESTMENT TRACKER ================= */
 const SAVE_TYPES = {
   emergency: { label: 'Emergency Fund', line: 'SAVINGS|Emergency Fund', acct: ['savings', 'chequing'] },
-  tfsa: { label: 'TFSA', line: 'SAVINGS|TFSA', acct: ['tfsa'] },
-  rrsp: { label: 'RRSP', line: 'SAVINGS|RRSP', acct: ['rrsp'] },
-  fhsa: { label: 'FHSA', line: 'SAVINGS|Other Savings Related Funds', acct: ['investment'] },
-  hisa: { label: 'HISA', line: 'SAVINGS|Other Savings Related Funds', acct: ['savings'] },
-  resp: { label: 'RESP', line: 'SAVINGS|RESP', acct: ['investment'] },
-  stocks: { label: 'Stocks / ETFs', line: 'SAVINGS|Stocks', acct: ['investment'] },
-  invest: { label: 'Investment (12+ months)', line: 'INVESTMENTS|Other Investment Portfolios >12 months', acct: ['investment'] },
+  retirement: { label: 'Retirement / pension', line: 'SAVINGS|Retirement', acct: ['retirement'] },
+  taxfree: { label: 'Tax-free savings account', line: 'SAVINGS|Tax-free Savings', acct: ['taxfree'] },
+  stocks: { label: 'Stocks & ETFs', line: 'SAVINGS|Stocks & ETFs', acct: ['brokerage', 'investment'] },
+  funds: { label: 'Mutual funds', line: 'INVESTMENTS|Other Investment Portfolios >12 months', acct: ['funds', 'investment'] },
+  bonds: { label: 'Bonds & fixed deposits', line: 'INVESTMENTS|Other Investment Portfolios >12 months', acct: ['bonds', 'investment'] },
+  education: { label: 'Education savings', line: 'SAVINGS|Education Savings', acct: ['education'] },
+  crypto: { label: 'Crypto', line: 'INVESTMENTS|Other Investment Portfolios >12 months', acct: ['crypto'] },
+  hisa: { label: 'High-interest savings', line: 'SAVINGS|Other Savings Related Funds', acct: ['savings'] },
+  invest: { label: 'Other investment (12+ months)', line: 'INVESTMENTS|Other Investment Portfolios >12 months', acct: ['investment'] },
   other: { label: 'Save for something', line: 'SAVINGS|Other Savings Related Funds', acct: ['savings'] },
 };
 function contribIn(acctId, from, to) {
@@ -2994,7 +3031,7 @@ SCREEN_FN.savings = function () {
   <div class="card tile"><div class="k">Goals</div><div class="v num">${list.length}</div><div class="small muted">${list.filter(x => x.sc.pct >= 1).length} completed</div></div></div>
   <div class="grid2">${list.map(card).join('')}</div>
   <div class="tiny muted">Linked to an account? Deposits into it are ticked automatically after each statement upload. Otherwise type what you saved and tick the box; the recommended amount re-spreads what's left over the remaining dates.</div>`
-  : `<div class="card stack" style="align-items:start"><h2>Start your first goal in under a minute</h2><p class="muted" style="margin:0">Pick a type, a target and a due date. WorthOne works out how much to save each week or month and tracks it for you.</p><div class="row">${['emergency', 'tfsa', 'rrsp', 'hisa', 'fhsa', 'invest'].map(t => `<button class="btn" data-act="sv-new" data-t="${t}">${esc(SAVE_TYPES[t].label)}</button>`).join('')}</div></div>`}`;
+  : `<div class="card stack" style="align-items:start"><h2>Start your first goal in under a minute</h2><p class="muted" style="margin:0">Pick a type, a target and a due date. WorthOne works out how much to save each week or month and tracks it for you.</p><div class="row">${['emergency', 'retirement', 'stocks', 'taxfree', 'education', 'invest'].map(t => `<button class="btn" data-act="sv-new" data-t="${t}">${esc(SAVE_TYPES[t].label)}</button>`).join('')}</div></div>`}`;
 };
 AFTER.savings = function () {
   $$('[data-sv-chk]').forEach(c => c.addEventListener('change', () => {
@@ -3311,7 +3348,7 @@ const ACTIONS = {
   'rev-tab': el => { ui.revTab = el.dataset.t; if (ui.ob) render(); else { const m = $('.modal'); if (m) m.innerHTML = categoryReview(ui.imp.staging.txns, false); } },
   'rev-apply': el => { applyGroup(+el.dataset.g); if (ui.ob) render(); else { const m = $('.modal'); if (m) m.innerHTML = categoryReview(ui.imp.staging.txns, false); } },
   'rev-notdup': (el, id) => { const st = ui.ob ? ui.ob.staging : ui.imp.staging; const t = st.txns.find(x => x.id === id); if (t) { t.dup = false; t.notDup = true; } if (ui.ob) render(); else { const m = $('.modal'); if (m) m.innerHTML = categoryReview(st.txns, false); } },
-  'restore-ok': () => { const b = ui._pendingBackup; S = b; save(); closeAll(); ui.ob = S.setupDone ? null : { step: 'setup' }; ui.screen = 'overview'; render(); toast('Backup restored'); },
+  'restore-ok': () => { const b = C.migrate(ui._pendingBackup); S = b; save(); closeAll(); ui.ob = S.setupDone ? null : { step: 'setup' }; ui.screen = 'overview'; render(); toast('Backup restored'); },
   /* import more */
   'imp-map-done': () => { try { ui.imp.stmts = ui.imp.stmts.concat(collectMaps(ui.imp.maps)); closeModal(); stageImport(); } catch (err) { $('#map-err').innerHTML = `<div class="banner bad">${esc(err.message)}</div>`; } },
   'imp-accounts-ok': () => { applyAcctEdits(ui.imp.staging); ui.revTab = null; const m = $('.modal'); m.innerHTML = categoryReview(ui.imp.staging.txns, false); },
